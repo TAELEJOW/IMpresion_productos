@@ -1,0 +1,2078 @@
+```html
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>Control de Ventas • Liquid Glass &amp; Oro</title>
+    <style>
+        /* ============================================================
+           1. VARIABLES DE TEMA (MODO OSCURO Y MODO CLARO NÍTIDO)
+           ============================================================ */
+        :root {
+            --font-sans: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+            --bg-gradient: radial-gradient(circle at 15% 15%, #dcf3e6 0%, #eef7f1 48%, #fbf3df 100%);
+            --text-primary: #071911;
+            --text-secondary: #183a2c;
+            --text-muted: #3d6352;
+
+            /* Cristales transparentes sin emborronar todo el fondo */
+            --glass-bg: linear-gradient(145deg, rgba(255, 255, 255, 0.42) 0%, rgba(244, 251, 247, 0.24) 55%, rgba(255, 248, 226, 0.34) 100%);
+            --glass-card-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.44) 0%, rgba(240, 249, 244, 0.26) 100%);
+            --glass-border-light: rgba(255, 255, 255, 0.88);
+            --glass-border-gold: rgba(182, 134, 28, 0.48);
+            --glass-shadow: 0 16px 36px -14px rgba(10, 42, 28, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+
+            --well-bg: rgba(255, 255, 255, 0.32);
+            --well-border: rgba(255, 255, 255, 0.72);
+
+            --input-bg: rgba(255, 255, 255, 0.48);
+            --input-focus: rgba(255, 255, 255, 0.82);
+            --input-border: rgba(20, 62, 44, 0.25);
+
+            --gold-accent: #9a6f10;
+            --gold-strong: #724f03;
+            --emerald-accent: #0a6844;
+            --amber-accent: #a84b06;
+            --danger-accent: #b91c1c;
+
+            --botanical-stroke: #145c3e;
+            --botanical-gold: #b58416;
+            --botanical-opacity: 0.38;
+            --bg-dark-layer-opacity: 0;
+            --bg-light-layer-opacity: 1;
+        }
+
+        html.dark {
+            --bg-gradient: radial-gradient(circle at 16% 14%, #10422c 0%, #061810 48%, #020805 100%);
+            --text-primary: #f5fbf8;
+            --text-secondary: #d4ece1;
+            --text-muted: #93b9a8;
+
+            /* Alta transparencia para ver las hojas y partículas doradas con claridad */
+            --glass-bg: linear-gradient(145deg, rgba(16, 48, 34, 0.24) 0%, rgba(8, 25, 17, 0.16) 55%, rgba(18, 44, 31, 0.20) 100%);
+            --glass-card-bg: linear-gradient(135deg, rgba(18, 52, 37, 0.26) 0%, rgba(8, 24, 17, 0.18) 100%);
+            --glass-border-light: rgba(255, 255, 255, 0.28);
+            --glass-border-gold: rgba(230, 188, 90, 0.44);
+            --glass-shadow: 0 20px 44px -14px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.34);
+
+            --well-bg: rgba(5, 18, 12, 0.28);
+            --well-border: rgba(255, 255, 255, 0.16);
+
+            --input-bg: rgba(5, 18, 12, 0.38);
+            --input-focus: rgba(8, 28, 19, 0.72);
+            --input-border: rgba(255, 255, 255, 0.22);
+
+            --gold-accent: #e8c35e;
+            --gold-strong: #fae296;
+            --emerald-accent: #4ade80;
+            --amber-accent: #fbbf24;
+            --danger-accent: #f87171;
+
+            --botanical-stroke: #34d399;
+            --botanical-gold: #e8c35e;
+            --botanical-opacity: 0.34;
+            --bg-dark-layer-opacity: 1;
+            --bg-light-layer-opacity: 0;
+        }
+
+        /* ============================================================
+           2. RESET Y BASE ANTI-DESBORDAMIENTO
+           ============================================================ */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            overflow-x: hidden;
+            max-width: 100%;
+            -webkit-text-size-adjust: 100%;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background: var(--bg-gradient);
+            color: var(--text-primary);
+            min-height: 100dvh;
+            width: 100%;
+            max-width: 100%;
+            overflow-x: hidden;
+            line-height: 1.45;
+            transition: background 0.4s ease, color 0.3s ease;
+        }
+
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.12); }
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, rgba(212, 175, 55, 0.65), rgba(16, 185, 129, 0.55));
+            border-radius: 999px;
+        }
+
+        /* ============================================================
+           3. FONDO BOTÁNICO Y DORADO NÍTIDO (SIN BLUR GLOBAL)
+           ============================================================ */
+        .ambient-canvas {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .theme-bg-layer {
+            position: absolute;
+            inset: 0;
+            transition: opacity 0.45s ease;
+            pointer-events: none;
+        }
+
+        .theme-bg-dark {
+            opacity: var(--bg-dark-layer-opacity);
+        }
+
+        .theme-bg-light {
+            opacity: var(--bg-light-layer-opacity);
+        }
+
+        /* Destellos suaves sin desenfocar las ilustraciones nítidas */
+        .glow-spot {
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .dark-glow-1 {
+            width: clamp(260px, 40vw, 520px);
+            height: clamp(260px, 40vw, 520px);
+            top: -80px;
+            left: -60px;
+            background: radial-gradient(circle, rgba(16, 185, 129, 0.24) 0%, rgba(16, 185, 129, 0) 70%);
+        }
+
+        .dark-glow-2 {
+            width: clamp(240px, 36vw, 460px);
+            height: clamp(240px, 36vw, 460px);
+            top: 10%;
+            right: -60px;
+            background: radial-gradient(circle, rgba(232, 195, 94, 0.20) 0%, rgba(232, 195, 94, 0) 70%);
+        }
+
+        .light-glow-1 {
+            width: clamp(280px, 42vw, 540px);
+            height: clamp(280px, 42vw, 540px);
+            top: -70px;
+            left: -50px;
+            background: radial-gradient(circle, rgba(52, 211, 153, 0.22) 0%, rgba(52, 211, 153, 0) 70%);
+        }
+
+        .light-glow-2 {
+            width: clamp(260px, 38vw, 480px);
+            height: clamp(260px, 38vw, 480px);
+            top: 8%;
+            right: -50px;
+            background: radial-gradient(circle, rgba(250, 204, 21, 0.22) 0%, rgba(250, 204, 21, 0) 70%);
+        }
+
+        .botanical-svg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            opacity: var(--botanical-opacity);
+            transition: opacity 0.4s ease;
+        }
+
+        /* ============================================================
+           4. SUPERFICIES LIQUID GLASS TRANSPARENTES
+           ============================================================ */
+        .liquid-glass {
+            position: relative;
+            background: var(--glass-bg);
+            border-top: 1px solid var(--glass-border-light);
+            border-left: 1px solid var(--glass-border-light);
+            border-right: 1px solid var(--glass-border-gold);
+            border-bottom: 1px solid var(--glass-border-gold);
+            box-shadow: var(--glass-shadow);
+            border-radius: clamp(18px, 2.5vw, 26px);
+            max-width: 100%;
+            transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+        }
+
+        .liquid-glass::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            background: linear-gradient(130deg, rgba(255, 255, 255, 0.18) 0%, transparent 45%, rgba(232, 195, 94, 0.08) 100%);
+            pointer-events: none;
+        }
+
+        .liquid-item {
+            position: relative;
+            background: var(--glass-card-bg);
+            border-top: 1px solid var(--glass-border-light);
+            border-left: 1px solid var(--glass-border-light);
+            border-right: 1px solid var(--glass-border-gold);
+            border-bottom: 1px solid var(--glass-border-gold);
+            box-shadow: var(--glass-shadow);
+            border-radius: clamp(16px, 2vw, 22px);
+            padding: clamp(14px, 2vw, 20px);
+            max-width: 100%;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .liquid-item:hover {
+            transform: translateY(-2px);
+        }
+
+        .liquid-item.is-pending {
+            border-bottom-color: rgba(245, 158, 11, 0.7);
+            border-right-color: rgba(245, 158, 11, 0.6);
+        }
+
+        .glass-well {
+            background: var(--well-bg);
+            border: 1px solid var(--well-border);
+            border-radius: 14px;
+            max-width: 100%;
+        }
+
+        /* ============================================================
+           5. LAYOUT FLUIDO Y ADAPTABLE A CUALQUIER PANTALLA
+           ============================================================ */
+        .app-wrapper {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: clamp(12px, 2.5vw, 32px);
+            padding-bottom: clamp(32px, 5vw, 64px);
+        }
+
+        .topbar {
+            padding: clamp(14px, 2.2vw, 22px);
+            margin-bottom: clamp(16px, 2.5vw, 24px);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: clamp(12px, 2vw, 18px);
+        }
+
+        .brand-group {
+            display: flex;
+            align-items: center;
+            gap: clamp(10px, 1.5vw, 14px);
+            min-width: 0;
+            flex: 1 1 260px;
+        }
+
+        .brand-emblem {
+            width: clamp(42px, 5vw, 50px);
+            height: clamp(42px, 5vw, 50px);
+            border-radius: 15px;
+            background: linear-gradient(135deg, rgba(230, 188, 90, 0.28), rgba(16, 185, 129, 0.22));
+            border: 1px solid rgba(230, 188, 90, 0.55);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gold-strong);
+            flex-shrink: 0;
+        }
+
+        .brand-text {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .brand-title-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .brand-title {
+            font-size: clamp(1.15rem, 2.4vw, 1.65rem);
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, var(--gold-strong) 0%, var(--gold-accent) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            overflow-wrap: anywhere;
+        }
+
+        .save-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: clamp(0.68rem, 1.1vw, 0.76rem);
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: rgba(16, 185, 129, 0.18);
+            border: 1px solid rgba(16, 185, 129, 0.45);
+            color: var(--emerald-accent);
+            white-space: nowrap;
+        }
+
+        .save-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #10b981;
+            flex-shrink: 0;
+        }
+
+        .brand-subtitle {
+            font-size: clamp(0.76rem, 1.25vw, 0.88rem);
+            color: var(--text-muted);
+            margin-top: 2px;
+            overflow-wrap: anywhere;
+        }
+
+        .topbar-controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            flex: 0 1 auto;
+            max-width: 100%;
+        }
+
+        .rate-box {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 10px;
+            font-size: clamp(0.78rem, 1.2vw, 0.88rem);
+            font-weight: 700;
+            color: var(--gold-strong);
+            flex-shrink: 0;
+        }
+
+        .rate-input {
+            width: clamp(76px, 14vw, 98px);
+            min-height: 36px;
+            text-align: right;
+            font-weight: 800;
+            font-size: clamp(0.84rem, 1.3vw, 0.94rem);
+            padding: 5px 8px;
+            border-radius: 10px;
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            color: var(--gold-strong);
+            outline: none;
+        }
+
+        .rate-input:focus {
+            background: var(--input-focus);
+            border-color: var(--gold-accent);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            min-height: 40px;
+            font-family: inherit;
+            font-size: clamp(0.76rem, 1.15vw, 0.84rem);
+            font-weight: 700;
+            padding: 8px 13px;
+            border-radius: 13px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 1px solid transparent;
+            text-decoration: none;
+            white-space: nowrap;
+            touch-action: manipulation;
+        }
+
+        .btn-glass {
+            background: var(--well-bg);
+            border-color: var(--well-border);
+            color: var(--text-primary);
+        }
+
+        .btn-glass:hover {
+            border-color: var(--gold-accent);
+            transform: translateY(-1px);
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, #e5be58 0%, #c6962a 100%);
+            color: #141004;
+            border-color: rgba(255, 245, 200, 0.7);
+            box-shadow: 0 8px 22px -6px rgba(212, 175, 55, 0.5);
+        }
+
+        .btn-gold:hover {
+            filter: brightness(1.06);
+            transform: translateY(-1px);
+        }
+
+        .btn-sm {
+            min-height: 36px;
+            padding: 6px 11px;
+            font-size: clamp(0.72rem, 1.05vw, 0.78rem);
+            border-radius: 11px;
+        }
+
+        .btn-icon {
+            min-width: 38px;
+            min-height: 38px;
+            padding: 7px;
+            border-radius: 11px;
+        }
+
+        .btn-danger-hover:hover {
+            border-color: rgba(239, 68, 68, 0.55);
+            color: var(--danger-accent);
+            background: rgba(239, 68, 68, 0.12);
+        }
+
+        /* KPIs */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+            gap: clamp(10px, 1.8vw, 18px);
+            margin-bottom: clamp(16px, 2.5vw, 26px);
+        }
+
+        .kpi-card {
+            padding: clamp(14px, 2vw, 20px);
+            min-width: 0;
+        }
+
+        .kpi-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .kpi-label {
+            font-size: clamp(0.68rem, 1.05vw, 0.76rem);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-muted);
+        }
+
+        .kpi-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(230, 188, 90, 0.18);
+            border: 1px solid rgba(230, 188, 90, 0.4);
+            color: var(--gold-strong);
+            flex-shrink: 0;
+        }
+
+        .kpi-value {
+            font-size: clamp(1.25rem, 2.3vw, 1.8rem);
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: var(--gold-strong);
+            overflow-wrap: anywhere;
+        }
+
+        .kpi-value.emerald { color: var(--emerald-accent); }
+        .kpi-value.amber { color: var(--amber-accent); }
+        .kpi-value.neutral { color: var(--text-primary); }
+
+        .kpi-sub {
+            font-size: clamp(0.76rem, 1.15vw, 0.86rem);
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-top: 3px;
+            overflow-wrap: anywhere;
+        }
+
+        /* Grid Principal */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: clamp(16px, 2.2vw, 24px);
+            align-items: start;
+        }
+
+        @media (min-width: 980px) {
+            .main-grid { grid-template-columns: minmax(320px, 390px) minmax(0, 1fr); }
+        }
+
+        @media (min-width: 1360px) {
+            .main-grid { grid-template-columns: minmax(350px, 430px) minmax(0, 1fr); }
+        }
+
+        .main-grid > * {
+            min-width: 0;
+        }
+
+        .form-panel {
+            padding: clamp(16px, 2.2vw, 24px);
+        }
+
+        .panel-title-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .panel-title {
+            font-size: clamp(0.98rem, 1.5vw, 1.15rem);
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: clamp(0.75rem, 1.1vw, 0.82rem);
+            font-weight: 700;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+
+        .form-input {
+            width: 100%;
+            min-height: 42px;
+            padding: 10px 13px;
+            border-radius: 13px;
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: clamp(0.84rem, 1.2vw, 0.92rem);
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        .form-input:focus {
+            background: var(--input-focus);
+            border-color: var(--gold-accent);
+        }
+
+        .form-row-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 135px), 1fr));
+            gap: 12px;
+        }
+
+        .input-hint {
+            font-size: clamp(0.68rem, 1vw, 0.75rem);
+            color: var(--text-muted);
+            margin-top: 4px;
+            overflow-wrap: anywhere;
+        }
+
+        .status-toggle {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr));
+            gap: 8px;
+        }
+
+        .status-option {
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        .status-option input {
+            display: none;
+        }
+
+        .status-pill-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 42px;
+            text-align: center;
+            padding: 9px 10px;
+            border-radius: 13px;
+            font-size: clamp(0.74rem, 1.1vw, 0.82rem);
+            font-weight: 700;
+            background: var(--well-bg);
+            border: 1px solid var(--well-border);
+            color: var(--text-secondary);
+            transition: all 0.2s ease;
+        }
+
+        .status-option input:checked + .status-pill-btn.paid-opt {
+            background: rgba(16, 185, 129, 0.24);
+            border-color: rgba(16, 185, 129, 0.68);
+            color: var(--emerald-accent);
+        }
+
+        .status-option input:checked + .status-pill-btn.pending-opt {
+            background: rgba(245, 158, 11, 0.24);
+            border-color: rgba(245, 158, 11, 0.68);
+            color: var(--amber-accent);
+        }
+
+        .partial-box {
+            padding: 12px;
+            border-radius: 14px;
+            background: rgba(245, 158, 11, 0.16);
+            border: 1px solid rgba(245, 158, 11, 0.45);
+            margin-bottom: 14px;
+        }
+
+        .preview-box {
+            padding: 14px 16px;
+            margin-bottom: 16px;
+            border-color: var(--glass-border-gold);
+        }
+
+        .preview-line {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 6px;
+            margin-bottom: 6px;
+            font-size: clamp(0.78rem, 1.15vw, 0.86rem);
+            color: var(--text-secondary);
+        }
+
+        .preview-line:last-child { margin-bottom: 0; }
+
+        .preview-usd {
+            font-size: clamp(1.1rem, 1.8vw, 1.35rem);
+            font-weight: 800;
+            color: var(--gold-strong);
+            overflow-wrap: anywhere;
+        }
+
+        .preview-bs {
+            font-size: clamp(0.88rem, 1.35vw, 1.02rem);
+            font-weight: 700;
+            color: var(--text-primary);
+            overflow-wrap: anywhere;
+        }
+
+        .filter-bar {
+            padding: clamp(12px, 1.8vw, 16px);
+            margin-bottom: clamp(12px, 1.8vw, 18px);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .search-wrap {
+            position: relative;
+            flex: 1 1 200px;
+            min-width: 0;
+        }
+
+        .search-wrap svg {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gold-accent);
+            pointer-events: none;
+        }
+
+        .search-input {
+            padding-left: 36px;
+        }
+
+        .filter-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            padding: 4px;
+            max-width: 100%;
+        }
+
+        .filter-tab {
+            min-height: 36px;
+            padding: 6px 11px;
+            border-radius: 10px;
+            font-size: clamp(0.72rem, 1.1vw, 0.80rem);
+            font-weight: 700;
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+            white-space: nowrap;
+            touch-action: manipulation;
+        }
+
+        .filter-tab.active {
+            background: rgba(230, 188, 90, 0.24);
+            border-color: rgba(230, 188, 90, 0.55);
+            color: var(--gold-strong);
+        }
+
+        .sales-list {
+            display: flex;
+            flex-direction: column;
+            gap: clamp(10px, 1.5vw, 14px);
+        }
+
+        .sale-top {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .sale-info {
+            min-width: 0;
+            flex: 1 1 240px;
+        }
+
+        .sale-title-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        .sale-name {
+            font-size: clamp(0.95rem, 1.45vw, 1.1rem);
+            font-weight: 800;
+            color: var(--text-primary);
+            overflow-wrap: anywhere;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: clamp(0.68rem, 1vw, 0.74rem);
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
+        .badge-paid {
+            background: rgba(16, 185, 129, 0.2);
+            border: 1px solid rgba(16, 185, 129, 0.48);
+            color: var(--emerald-accent);
+        }
+
+        .badge-pending {
+            background: rgba(245, 158, 11, 0.22);
+            border: 1px solid rgba(245, 158, 11, 0.52);
+            color: var(--amber-accent);
+        }
+
+        .sale-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px 10px;
+            font-size: clamp(0.75rem, 1.1vw, 0.83rem);
+            color: var(--text-secondary);
+            overflow-wrap: anywhere;
+        }
+
+        .qty-chip {
+            padding: 2px 8px;
+            border-radius: 8px;
+            font-weight: 700;
+            background: var(--well-bg);
+            border: 1px solid var(--well-border);
+        }
+
+        .sale-right {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            width: 100%;
+        }
+
+        @media (min-width: 600px) {
+            .sale-right {
+                width: auto;
+                justify-content: flex-end;
+                margin-left: auto;
+            }
+        }
+
+        .sale-prices {
+            text-align: left;
+        }
+
+        @media (min-width: 600px) {
+            .sale-prices {
+                text-align: right;
+            }
+        }
+
+        .sale-total-usd {
+            font-size: clamp(1.05rem, 1.7vw, 1.28rem);
+            font-weight: 800;
+            color: var(--gold-strong);
+            overflow-wrap: anywhere;
+        }
+
+        .sale-total-bs {
+            font-size: clamp(0.78rem, 1.15vw, 0.86rem);
+            font-weight: 600;
+            color: var(--text-secondary);
+            overflow-wrap: anywhere;
+        }
+
+        .sale-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .sale-pending-bar {
+            margin-top: 12px;
+            padding-top: 11px;
+            border-top: 1px solid rgba(245, 158, 11, 0.35);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: clamp(0.75rem, 1.1vw, 0.83rem);
+        }
+
+        .sale-pending-summary {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px 12px;
+            overflow-wrap: anywhere;
+        }
+
+        /* Modales */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 60;
+            background: rgba(0, 0, 0, 0.55);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 14px;
+            overflow-y: auto;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-card {
+            width: 100%;
+            max-width: min(440px, 100%);
+            padding: clamp(16px, 2.5vw, 24px);
+            margin: auto;
+            background: var(--glass-bg);
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: clamp(12px, 2.5vw, 24px);
+            left: 50%;
+            right: auto;
+            z-index: 80;
+            padding: 11px 18px;
+            border-radius: 16px;
+            font-size: clamp(0.78rem, 1.2vw, 0.86rem);
+            font-weight: 700;
+            color: var(--gold-strong);
+            max-width: calc(100vw - 24px);
+            text-align: center;
+            transform: translate(-50%, 100px);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s ease;
+        }
+
+        @media (min-width: 640px) {
+            .toast {
+                left: auto;
+                right: 24px;
+                text-align: left;
+                transform: translate(0, 100px);
+            }
+            .toast.show {
+                transform: translate(0, 0);
+            }
+        }
+
+        .toast.show {
+            transform: translate(-50%, 0);
+            opacity: 1;
+        }
+
+        @media (min-width: 640px) {
+            .toast.show {
+                transform: translate(0, 0);
+            }
+        }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <!-- ============================================================
+         FONDOS BOTÁNICOS Y DORADOS NÍTIDOS (MODO OSCURO Y CLARO)
+         ============================================================ -->
+    <div class="ambient-canvas" aria-hidden="true">
+        <!-- Fondo Modo Oscuro: Bosque esmeralda nocturno, helechos, ramas y partículas doradas -->
+        <div class="theme-bg-layer theme-bg-dark" data-bg-theme="dark">
+            <div class="glow-spot dark-glow-1"></div>
+            <div class="glow-spot dark-glow-2"></div>
+            <svg class="botanical-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" fill="none">
+                <path d="M-30 790 C 130 620, 250 430, 310 170" stroke="var(--botanical-stroke)" stroke-width="3" stroke-linecap="round"/>
+                <path d="M120 610 C 55 545, 38 460, 92 405 C 145 450, 155 535, 120 610 Z" stroke="var(--botanical-stroke)" stroke-width="2.2" fill="var(--botanical-stroke)" fill-opacity="0.14"/>
+                <path d="M190 495 C 275 465, 345 490, 365 555 C 295 570, 225 545, 190 495 Z" stroke="var(--botanical-gold)" stroke-width="2.2" fill="var(--botanical-gold)" fill-opacity="0.16"/>
+                <path d="M250 365 C 180 305, 170 225, 222 175 C 272 220, 282 300, 250 365 Z" stroke="var(--botanical-stroke)" stroke-width="2.2" fill="var(--botanical-stroke)" fill-opacity="0.14"/>
+                <path d="M292 250 C 365 210, 435 225, 465 280 C 398 308, 328 292, 292 250 Z" stroke="var(--botanical-gold)" stroke-width="2.2" fill="var(--botanical-gold)" fill-opacity="0.16"/>
+
+                <!-- Helecho inferior izquierdo -->
+                <path d="M35 890 Q 170 770 335 725" stroke="var(--botanical-stroke)" stroke-width="2.2" stroke-linecap="round"/>
+                <ellipse cx="115" cy="825" rx="28" ry="10" transform="rotate(-32 115 825)" fill="var(--botanical-stroke)" fill-opacity="0.16" stroke="var(--botanical-stroke)" stroke-width="1.6"/>
+                <ellipse cx="185" cy="780" rx="32" ry="11" transform="rotate(-24 185 780)" fill="var(--botanical-gold)" fill-opacity="0.16" stroke="var(--botanical-gold)" stroke-width="1.6"/>
+                <ellipse cx="255" cy="748" rx="28" ry="10" transform="rotate(-16 255 748)" fill="var(--botanical-stroke)" fill-opacity="0.16" stroke="var(--botanical-stroke)" stroke-width="1.6"/>
+
+                <!-- Rama derecha dorada y verde -->
+                <path d="M1470 130 C 1290 285, 1180 485, 1120 790" stroke="var(--botanical-gold)" stroke-width="3" stroke-linecap="round"/>
+                <path d="M1310 280 C 1380 340, 1395 420, 1345 475 C 1290 430, 1280 350, 1310 280 Z" stroke="var(--botanical-stroke)" stroke-width="2.2" fill="var(--botanical-stroke)" fill-opacity="0.14"/>
+                <path d="M1230 405 C 1150 380, 1080 410, 1060 475 C 1130 490, 1200 460, 1230 405 Z" stroke="var(--botanical-gold)" stroke-width="2.2" fill="var(--botanical-gold)" fill-opacity="0.16"/>
+                <path d="M1175 550 C 1250 600, 1275 680, 1225 740 C 1170 695, 1150 615, 1175 550 Z" stroke="var(--botanical-stroke)" stroke-width="2.2" fill="var(--botanical-stroke)" fill-opacity="0.14"/>
+
+                <!-- Rayos y partículas doradas nítidas -->
+                <line x1="880" y1="0" x2="1220" y2="900" stroke="var(--botanical-gold)" stroke-width="1.2" stroke-opacity="0.24"/>
+                <line x1="960" y1="0" x2="1320" y2="900" stroke="var(--botanical-gold)" stroke-width="1" stroke-opacity="0.16"/>
+                <circle cx="520" cy="210" r="4" fill="var(--botanical-gold)" fill-opacity="0.85"/>
+                <circle cx="890" cy="175" r="3" fill="var(--botanical-gold)" fill-opacity="0.8"/>
+                <circle cx="980" cy="640" r="4.5" fill="var(--botanical-gold)" fill-opacity="0.75"/>
+                <circle cx="430" cy="690" r="3.5" fill="var(--botanical-stroke)" fill-opacity="0.8"/>
+            </svg>
+        </div>
+
+        <!-- Fondo Modo Claro: Follaje matinal en salvia/menta y acentos dorados -->
+        <div class="theme-bg-layer theme-bg-light" data-bg-theme="light">
+            <div class="glow-spot light-glow-1"></div>
+            <div class="glow-spot light-glow-2"></div>
+            <svg class="botanical-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" fill="none">
+                <path d="M35 -20 C 155 105, 290 185, 480 215" stroke="#1b6b4a" stroke-width="2.8" stroke-linecap="round"/>
+                <path d="M125 50 C 82 115, 105 190, 172 212 C 215 155, 192 85, 125 50 Z" fill="#34d399" fill-opacity="0.18" stroke="#186344" stroke-width="2"/>
+                <path d="M242 110 C 262 180, 328 220, 395 200 C 375 135, 312 100, 242 110 Z" fill="#eab308" fill-opacity="0.18" stroke="#a67812" stroke-width="2"/>
+
+                <path d="M1410 -20 C 1270 100, 1130 160, 940 180" stroke="#a67812" stroke-width="2.6" stroke-linecap="round"/>
+                <path d="M1260 60 C 1215 120, 1225 190, 1285 215 C 1330 165, 1320 95, 1260 60 Z" fill="#10b981" fill-opacity="0.16" stroke="#186344" stroke-width="2"/>
+                <path d="M1125 110 C 1065 130, 1030 190, 1055 245 C 1115 230, 1150 170, 1125 110 Z" fill="#facc15" fill-opacity="0.18" stroke="#a67812" stroke-width="2"/>
+
+                <path d="M-20 890 Q 240 810 520 865 T 1080 845 T 1460 875 L 1460 910 L -20 910 Z" fill="#10b981" fill-opacity="0.12"/>
+                <path d="M180 885 C 170 810, 195 750, 225 705 C 235 760, 220 825, 180 885 Z" fill="#34d399" fill-opacity="0.18" stroke="#186344" stroke-width="1.8"/>
+                <path d="M1210 885 C 1225 815, 1200 755, 1170 715 C 1155 770, 1170 830, 1210 885 Z" fill="#eab308" fill-opacity="0.18" stroke="#a67812" stroke-width="1.8"/>
+
+                <line x1="220" y1="0" x2="540" y2="900" stroke="#eab308" stroke-width="1.2" stroke-opacity="0.22"/>
+                <line x1="300" y1="0" x2="640" y2="900" stroke="#10b981" stroke-width="1" stroke-opacity="0.16"/>
+            </svg>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         CONTENEDOR PRINCIPAL DE LA APLICACIÓN
+         ============================================================ -->
+    <div class="app-wrapper">
+
+        <!-- CABECERA -->
+        <header class="liquid-glass topbar">
+            <div class="brand-group">
+                <div class="brand-emblem">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+                        <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <div class="brand-title-row">
+                        <h1 class="brand-title">Control de Ventas</h1>
+                        <span class="save-badge" id="saveBadge">
+                            <span class="save-dot" id="saveDot"></span>
+                            <span id="saveText">Guardado automático activo</span>
+                        </span>
+                    </div>
+                    <p class="brand-subtitle">Registro de productos, pagos pendientes y conversión USD / Bs.</p>
+                </div>
+            </div>
+
+            <div class="topbar-controls">
+                <!-- Tasa de cambio -->
+                <div class="glass-well rate-box">
+                    <span>Tasa: $1 =</span>
+                    <input type="number" id="rateInput" class="rate-input" step="0.01" min="0.01" value="48.50" aria-label="Tasa de cambio en Bolívares">
+                    <span>Bs.</span>
+                </div>
+
+                <!-- Botón Modo Claro / Oscuro -->
+                <button type="button" id="themeBtn" class="btn btn-glass" title="Cambiar entre Modo Claro y Oscuro">
+                    <svg id="themeIconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+                    <svg id="themeIconMoon" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                    <span id="themeLabel">Modo Claro</span>
+                </button>
+
+                <!-- Respaldo JSON -->
+                <button type="button" id="backupBtn" class="btn btn-glass" title="Descargar copia de seguridad JSON">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    <span>Respaldo</span>
+                </button>
+
+                <!-- Restaurar JSON -->
+                <button type="button" id="restoreBtn" class="btn btn-glass" title="Importar respaldo JSON">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    <span>Restaurar</span>
+                </button>
+                <input type="file" id="restoreFileInput" accept=".json,application/json" class="hidden">
+
+                <!-- Exportar Excel CSV -->
+                <button type="button" id="excelBtn" class="btn btn-glass" title="Exportar reporte a Excel (.csv)">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
+                    <span>Excel</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- TARJETAS RESUMEN -->
+        <section class="kpi-grid">
+            <div class="liquid-glass kpi-card">
+                <div class="kpi-header">
+                    <span class="kpi-label">Total Vendido</span>
+                    <div class="kpi-icon">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                    </div>
+                </div>
+                <div class="kpi-value" id="kpiTotalUsd">$0.00</div>
+                <div class="kpi-sub" id="kpiTotalBs">Bs. 0,00</div>
+            </div>
+
+            <div class="liquid-glass kpi-card">
+                <div class="kpi-header">
+                    <span class="kpi-label">Cobrado</span>
+                    <div class="kpi-icon">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                    </div>
+                </div>
+                <div class="kpi-value emerald" id="kpiPaidUsd">$0.00</div>
+                <div class="kpi-sub" id="kpiPaidBs">Bs. 0,00</div>
+            </div>
+
+            <div class="liquid-glass kpi-card">
+                <div class="kpi-header">
+                    <span class="kpi-label">Falta por Pagar</span>
+                    <div class="kpi-icon">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    </div>
+                </div>
+                <div class="kpi-value amber" id="kpiPendingUsd">$0.00</div>
+                <div class="kpi-sub" id="kpiPendingBs">Bs. 0,00</div>
+            </div>
+
+            <div class="liquid-glass kpi-card">
+                <div class="kpi-header">
+                    <span class="kpi-label">Unidades y Cuentas</span>
+                    <div class="kpi-icon">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                    </div>
+                </div>
+                <div class="kpi-value neutral" id="kpiUnits">0</div>
+                <div class="kpi-sub" id="kpiPendingCount">0 cuentas por cobrar</div>
+            </div>
+        </section>
+
+        <!-- GRID PRINCIPAL: FORMULARIO + LISTA -->
+        <div class="main-grid">
+
+            <!-- FORMULARIO AGREGAR / EDITAR -->
+            <aside class="liquid-glass form-panel">
+                <div class="panel-title-row">
+                    <h2 class="panel-title" id="formTitle">Registrar Producto</h2>
+                    <button type="button" id="cancelEditBtn" class="btn btn-glass btn-sm hidden">Cancelar</button>
+                </div>
+
+                <form id="saleForm">
+                    <input type="hidden" id="editId" value="">
+
+                    <div class="form-group">
+                        <label class="form-label" for="productName">Nombre del producto *</label>
+                        <input type="text" id="productName" class="form-input" placeholder="Ej. Aceite Esencial, Miel Orgánica..." required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="customerNote">Cliente o nota (opcional)</label>
+                        <input type="text" id="customerNote" class="form-input" placeholder="Ej. María Pérez • Entrega hoy">
+                    </div>
+
+                    <div class="form-row-2 form-group">
+                        <div>
+                            <label class="form-label" for="unitCost">Precio unitario ($) *</label>
+                            <input type="number" id="unitCost" class="form-input" step="0.01" min="0.01" placeholder="0.00" required>
+                            <div class="input-hint" id="unitBsHint">≈ Bs. 0,00 c/u</div>
+                        </div>
+                        <div>
+                            <label class="form-label" for="quantity">Cantidad *</label>
+                            <input type="number" id="quantity" class="form-input" step="1" min="1" value="1" required>
+                            <div class="input-hint">Unidades</div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Estado del pago</label>
+                        <div class="status-toggle">
+                            <label class="status-option">
+                                <input type="radio" name="payStatus" value="paid" checked>
+                                <span class="status-pill-btn paid-opt">✓ Pagado completo</span>
+                            </label>
+                            <label class="status-option">
+                                <input type="radio" name="payStatus" value="pending">
+                                <span class="status-pill-btn pending-opt">⏳ Falta por pagar</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div id="partialBox" class="partial-box hidden">
+                        <label class="form-label" for="initialPaid">Monto abonado ($) (opcional)</label>
+                        <input type="number" id="initialPaid" class="form-input" step="0.01" min="0" value="0" placeholder="0.00">
+                    </div>
+
+                    <div class="glass-well preview-box">
+                        <div class="preview-line">
+                            <span>Total Dólares:</span>
+                            <span class="preview-usd" id="prevUsd">$0.00</span>
+                        </div>
+                        <div class="preview-line">
+                            <span>Total Bolívares:</span>
+                            <span class="preview-bs" id="prevBs">Bs. 0,00</span>
+                        </div>
+                        <div class="preview-line hidden" id="prevRemRow" style="color: var(--amber-accent); font-weight: 700; padding-top: 6px; border-top: 1px solid rgba(245,158,11,0.3);">
+                            <span>Falta por pagar:</span>
+                            <span id="prevRemText">$0.00 (Bs. 0,00)</span>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-gold" style="width: 100%; padding: 12px;" id="submitBtn">
+                        + Agregar Venta
+                    </button>
+                </form>
+            </aside>
+
+            <!-- BUSCADOR, FILTROS, RESUMEN WHATSAPP Y LISTA -->
+            <main>
+                <div class="liquid-glass filter-bar">
+                    <div class="search-wrap">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                        <input type="text" id="searchInput" class="form-input search-input" placeholder="Buscar producto o cliente...">
+                    </div>
+
+                    <div class="glass-well filter-tabs">
+                        <button type="button" class="filter-tab active" data-filter="all">Todos (<span id="cntAll">0</span>)</button>
+                        <button type="button" class="filter-tab" data-filter="paid">Pagados (<span id="cntPaid">0</span>)</button>
+                        <button type="button" class="filter-tab" data-filter="pending">Falta por pagar (<span id="cntPending">0</span>)</button>
+                    </div>
+
+                    <button type="button" id="copySummaryBtn" class="btn btn-glass btn-sm" title="Copiar resumen de cobro para WhatsApp">
+                        <span>📋 Resumen WhatsApp</span>
+                    </button>
+                </div>
+
+                <div id="salesList" class="sales-list"></div>
+            </main>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         MODAL DE ABONO RÁPIDO ($ O BS.)
+         ============================================================ -->
+    <div id="abonoModal" class="modal-backdrop">
+        <div class="liquid-glass modal-card">
+            <div class="panel-title-row">
+                <div style="min-width: 0;">
+                    <h3 class="panel-title">Registrar Abono</h3>
+                    <p class="brand-subtitle" id="abonoSubtitle">Producto</p>
+                </div>
+                <button type="button" id="closeAbonoBtn" class="btn btn-glass btn-icon" aria-label="Cerrar">✕</button>
+            </div>
+
+            <div class="glass-well" style="padding: 12px 14px; margin-bottom: 14px; font-size: 0.82rem;">
+                <div class="preview-line"><span>Total venta:</span><strong id="abonoTotalTxt">$0.00</strong></div>
+                <div class="preview-line"><span>Ya abonado:</span><strong id="abonoPaidTxt" style="color: var(--emerald-accent);">$0.00</strong></div>
+                <div class="preview-line" style="color: var(--amber-accent); font-weight: 700;"><span>Deuda pendiente:</span><span id="abonoRemTxt">$0.00 (Bs. 0,00)</span></div>
+            </div>
+
+            <form id="abonoForm">
+                <input type="hidden" id="abonoSaleId">
+                <div class="form-row-2 form-group">
+                    <div>
+                        <label class="form-label" for="abonoCurrency">Moneda del abono</label>
+                        <select id="abonoCurrency" class="form-input">
+                            <option value="USD">Dólares ($)</option>
+                            <option value="VES">Bolívares (Bs.)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label" for="abonoAmount">Monto a abonar</label>
+                        <input type="number" id="abonoAmount" class="form-input" step="0.01" min="0.01" required>
+                    </div>
+                </div>
+                <div class="input-hint" id="abonoEquivHint" style="margin-bottom: 14px;">Equivale a $0.00</div>
+
+                <div style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px;">
+                    <button type="button" id="cancelAbonoBtn" class="btn btn-glass">Cancelar</button>
+                    <button type="submit" class="btn btn-gold">Confirmar Abono</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         MODAL DE CONFIRMACIÓN (ELIMINAR)
+         ============================================================ -->
+    <div id="confirmModal" class="modal-backdrop">
+        <div class="liquid-glass modal-card" style="max-width: min(380px, 100%);">
+            <h3 class="panel-title" style="margin-bottom: 8px;">Eliminar registro</h3>
+            <p class="brand-subtitle" style="margin-bottom: 18px; font-size: 0.86rem;" id="confirmDesc">¿Seguro que deseas eliminar este producto?</p>
+            <div style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px;">
+                <button type="button" id="confirmCancelBtn" class="btn btn-glass">Cancelar</button>
+                <button type="button" id="confirmOkBtn" class="btn" style="background: #dc2626; color: #fff;">Eliminar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST FLOTANTE -->
+    <div id="toast" class="liquid-glass toast">Operación realizada</div>
+
+    <!-- ============================================================
+         JAVASCRIPT AUTOCONTENIDO CON PERSISTENCIA Y MANEJO DE ERRORES
+         ============================================================ -->
+    <script>
+        (function () {
+            'use strict';
+
+            const STORAGE_KEYS = {
+                SALES: 'cv_liquid_sales_v6',
+                RATE: 'cv_liquid_rate_v6',
+                THEME: 'cv_liquid_theme_v6',
+                DRAFT: 'cv_liquid_draft_v6'
+            };
+
+            let state = {
+                sales: [],
+                rate: 48.50,
+                theme: 'dark',
+                filter: 'all',
+                search: ''
+            };
+
+            let pendingDeleteId = null;
+            let saveTimer = null;
+            let toastTimer = null;
+
+            const INITIAL_EXAMPLES = [
+                {
+                    id: 'ex_1',
+                    name: 'Set Botánico Cuidado Facial',
+                    note: 'Camila Mendoza • Pago Móvil',
+                    unitCost: 28.00,
+                    quantity: 2,
+                    totalUsd: 56.00,
+                    paidUsd: 56.00,
+                    isPaid: true,
+                    createdAt: new Date(Date.now() - 7200000).toISOString()
+                },
+                {
+                    id: 'ex_2',
+                    name: 'Miel Pura de Bosque 500g',
+                    note: 'Andrés Villalobos • Abonó mitad',
+                    unitCost: 12.50,
+                    quantity: 2,
+                    totalUsd: 25.00,
+                    paidUsd: 12.50,
+                    isPaid: false,
+                    createdAt: new Date(Date.now() - 3600000).toISOString()
+                },
+                {
+                    id: 'ex_3',
+                    name: 'Aceite Esencial Eucalipto Dorado',
+                    note: 'Sofía Rojas • Pendiente al entregar',
+                    unitCost: 15.00,
+                    quantity: 1,
+                    totalUsd: 15.00,
+                    paidUsd: 0.00,
+                    isPaid: false,
+                    createdAt: new Date().toISOString()
+                }
+            ];
+
+            function fmtUsd(val) {
+                const n = Number(val) || 0;
+                return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            }
+
+            function fmtBs(usdVal) {
+                const bs = (Number(usdVal) || 0) * state.rate;
+                return 'Bs. ' + bs.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            }
+
+            function escapeHtml(str) {
+                const div = document.createElement('div');
+                div.textContent = str || '';
+                return div.innerHTML;
+            }
+
+            function showToast(msg) {
+                const toast = document.getElementById('toast');
+                if (!toast) return;
+                toast.textContent = msg;
+                toast.classList.add('show');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
+            }
+
+            function copyPlainText(text, successMsg) {
+                if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                    navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => fallbackCopy(text, successMsg));
+                } else {
+                    fallbackCopy(text, successMsg);
+                }
+            }
+
+            function fallbackCopy(text, successMsg) {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                try {
+                    document.execCommand('copy');
+                    showToast(successMsg);
+                } catch (_) {
+                    showToast('No se pudo copiar al portapapeles');
+                }
+                document.body.removeChild(ta);
+            }
+
+            function loadFromStorage() {
+                try {
+                    const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME);
+                    if (savedTheme === 'light' || savedTheme === 'dark') {
+                        state.theme = savedTheme;
+                    }
+
+                    const savedRate = parseFloat(localStorage.getItem(STORAGE_KEYS.RATE));
+                    if (!isNaN(savedRate) && savedRate > 0) {
+                        state.rate = savedRate;
+                    }
+
+                    const rawSales = localStorage.getItem(STORAGE_KEYS.SALES);
+                    if (rawSales !== null) {
+                        const parsed = JSON.parse(rawSales);
+                        state.sales = Array.isArray(parsed) ? parsed : [];
+                    } else {
+                        state.sales = INITIAL_EXAMPLES.slice();
+                        persistAll(false);
+                    }
+                } catch (err) {
+                    console.warn('Error cargando datos:', err);
+                    state.sales = [];
+                }
+            }
+
+            function persistAll(animateBadge = true) {
+                try {
+                    localStorage.setItem(STORAGE_KEYS.SALES, JSON.stringify(state.sales));
+                    localStorage.setItem(STORAGE_KEYS.RATE, String(state.rate));
+                    localStorage.setItem(STORAGE_KEYS.THEME, state.theme);
+                } catch (err) {
+                    console.warn('Error guardando en localStorage:', err);
+                }
+
+                backupToIndexedDBAsync();
+
+                if (animateBadge) {
+                    const txt = document.getElementById('saveText');
+                    const dot = document.getElementById('saveDot');
+                    if (txt && dot) {
+                        txt.textContent = 'Guardando...';
+                        dot.style.background = '#fbbf24';
+                        clearTimeout(saveTimer);
+                        saveTimer = setTimeout(() => {
+                            txt.textContent = 'Guardado automático activo';
+                            dot.style.background = '#10b981';
+                        }, 300);
+                    }
+                }
+            }
+
+            function backupToIndexedDBAsync() {
+                try {
+                    if (!window.indexedDB) return;
+                    const req = indexedDB.open('CV_LiquidGlass_DB_v6', 1);
+                    req.onupgradeneeded = (e) => {
+                        const db = e.target.result;
+                        if (!db.objectStoreNames.contains('state')) {
+                            db.createObjectStore('state');
+                        }
+                    };
+                    req.onsuccess = (e) => {
+                        const db = e.target.result;
+                        const tx = db.transaction('state', 'readwrite');
+                        tx.objectStore('state').put({
+                            sales: state.sales,
+                            rate: state.rate,
+                            theme: state.theme,
+                            updatedAt: new Date().toISOString()
+                        }, 'snapshot');
+                        tx.oncomplete = () => db.close();
+                    };
+                } catch (_) {}
+            }
+
+            function saveDraft() {
+                try {
+                    const draft = {
+                        name: document.getElementById('productName').value,
+                        note: document.getElementById('customerNote').value,
+                        unitCost: document.getElementById('unitCost').value,
+                        quantity: document.getElementById('quantity').value,
+                        status: document.querySelector('input[name="payStatus"]:checked').value,
+                        initialPaid: document.getElementById('initialPaid').value
+                    };
+                    localStorage.setItem(STORAGE_KEYS.DRAFT, JSON.stringify(draft));
+                } catch (_) {}
+            }
+
+            function restoreDraft() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEYS.DRAFT);
+                    if (!raw) return;
+                    const d = JSON.parse(raw);
+                    if (!d || (!d.name && !d.note && !d.unitCost)) return;
+
+                    document.getElementById('productName').value = d.name || '';
+                    document.getElementById('customerNote').value = d.note || '';
+                    document.getElementById('unitCost').value = d.unitCost || '';
+                    document.getElementById('quantity').value = d.quantity || '1';
+
+                    const radios = document.getElementsByName('payStatus');
+                    if (d.status === 'pending') {
+                        radios[1].checked = true;
+                        document.getElementById('partialBox').classList.remove('hidden');
+                        document.getElementById('initialPaid').value = d.initialPaid || '0';
+                    } else {
+                        radios[0].checked = true;
+                    }
+                } catch (_) {}
+            }
+
+            function clearDraft() {
+                try { localStorage.removeItem(STORAGE_KEYS.DRAFT); } catch (_) {}
+            }
+
+            function applyTheme() {
+                const html = document.documentElement;
+                const label = document.getElementById('themeLabel');
+                const sun = document.getElementById('themeIconSun');
+                const moon = document.getElementById('themeIconMoon');
+
+                if (state.theme === 'light') {
+                    html.classList.remove('dark');
+                    label.textContent = 'Modo Oscuro';
+                    sun.classList.add('hidden');
+                    moon.classList.remove('hidden');
+                } else {
+                    html.classList.add('dark');
+                    label.textContent = 'Modo Claro';
+                    sun.classList.remove('hidden');
+                    moon.classList.add('hidden');
+                }
+            }
+
+            function updatePreview() {
+                const unitCost = parseFloat(document.getElementById('unitCost').value) || 0;
+                const qty = parseInt(document.getElementById('quantity').value, 10) || 0;
+                const status = document.querySelector('input[name="payStatus"]:checked').value;
+                const initialPaid = parseFloat(document.getElementById('initialPaid').value) || 0;
+
+                document.getElementById('unitBsHint').textContent = `≈ ${fmtBs(unitCost)} c/u`;
+
+                const totalUsd = unitCost * qty;
+                document.getElementById('prevUsd').textContent = fmtUsd(totalUsd);
+                document.getElementById('prevBs').textContent = fmtBs(totalUsd);
+
+                const remRow = document.getElementById('prevRemRow');
+                if (status === 'pending' && totalUsd > 0) {
+                    const paid = Math.min(Math.max(initialPaid, 0), totalUsd);
+                    const rem = Math.max(0, totalUsd - paid);
+                    remRow.classList.remove('hidden');
+                    document.getElementById('prevRemText').textContent = `${fmtUsd(rem)} (${fmtBs(rem)})`;
+                } else {
+                    remRow.classList.add('hidden');
+                }
+            }
+
+            function render() {
+                let totalUsd = 0;
+                let paidUsd = 0;
+                let pendingUsd = 0;
+                let units = 0;
+                let pendingCount = 0;
+
+                for (const item of state.sales) {
+                    totalUsd += item.totalUsd;
+                    units += item.quantity;
+                    if (item.isPaid) {
+                        paidUsd += item.totalUsd;
+                    } else {
+                        paidUsd += item.paidUsd;
+                        pendingUsd += Math.max(0, item.totalUsd - item.paidUsd);
+                        pendingCount++;
+                    }
+                }
+
+                document.getElementById('kpiTotalUsd').textContent = fmtUsd(totalUsd);
+                document.getElementById('kpiTotalBs').textContent = fmtBs(totalUsd);
+
+                document.getElementById('kpiPaidUsd').textContent = fmtUsd(paidUsd);
+                document.getElementById('kpiPaidBs').textContent = fmtBs(paidUsd);
+
+                document.getElementById('kpiPendingUsd').textContent = fmtUsd(pendingUsd);
+                document.getElementById('kpiPendingBs').textContent = fmtBs(pendingUsd);
+
+                document.getElementById('kpiUnits').textContent = String(units);
+                document.getElementById('kpiPendingCount').textContent =
+                    pendingCount === 1 ? '1 cuenta por cobrar' : `${pendingCount} cuentas por cobrar`;
+
+                document.getElementById('cntAll').textContent = String(state.sales.length);
+                document.getElementById('cntPending').textContent = String(state.sales.filter(s => !s.isPaid).length);
+                document.getElementById('cntPaid').textContent = String(state.sales.filter(s => s.isPaid).length);
+
+                const listEl = document.getElementById('salesList');
+                const filtered = state.sales.filter(item => {
+                    const matchFilter =
+                        state.filter === 'all' ||
+                        (state.filter === 'paid' && item.isPaid) ||
+                        (state.filter === 'pending' && !item.isPaid);
+
+                    const q = state.search;
+                    const matchSearch = !q ||
+                        item.name.toLowerCase().includes(q) ||
+                        (item.note && item.note.toLowerCase().includes(q));
+
+                    return matchFilter && matchSearch;
+                });
+
+                if (filtered.length === 0) {
+                    listEl.innerHTML = `
+                        <div class="liquid-glass" style="padding: clamp(28px, 5vw, 48px) 20px; text-align: center;">
+                            <h3 style="font-size: 1rem; font-weight: 800; margin-bottom: 6px;">
+                                ${state.sales.length === 0 ? 'Aún no hay ventas registradas' : 'Sin coincidencias'}
+                            </h3>
+                            <p class="brand-subtitle">
+                                ${state.sales.length === 0
+                                    ? 'Completa el formulario para registrar tu primer producto.'
+                                    : 'Prueba otro término de búsqueda o cambia el filtro seleccionado.'}
+                            </p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                listEl.innerHTML = filtered.map(item => {
+                    const remUsd = Math.max(0, item.totalUsd - item.paidUsd);
+                    const dateStr = new Date(item.createdAt).toLocaleDateString('es-VE', { day: '2-digit', month: 'short' });
+
+                    const badgeHtml = item.isPaid
+                        ? `<span class="badge badge-paid">✓ Pagado</span>`
+                        : `<span class="badge badge-pending">⏳ Falta por pagar</span>`;
+
+                    const pendingFooter = !item.isPaid ? `
+                        <div class="sale-pending-bar">
+                            <div class="sale-pending-summary">
+                                <span>Abonado: <strong style="color: var(--emerald-accent);">${fmtUsd(item.paidUsd)}</strong></span>
+                                <span style="color: var(--amber-accent); font-weight: 700;">
+                                    Falta: ${fmtUsd(remUsd)} • ${fmtBs(remUsd)}
+                                </span>
+                            </div>
+                            <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+                                <button type="button" class="btn btn-glass btn-sm" data-action="abono" data-id="${item.id}" style="border-color: var(--gold-accent); color: var(--gold-strong);">+ Abonar</button>
+                                <button type="button" class="btn btn-glass btn-sm" data-action="saldar" data-id="${item.id}" style="border-color: rgba(16,185,129,0.5); color: var(--emerald-accent);">Marcar pagado</button>
+                            </div>
+                        </div>
+                    ` : '';
+
+                    return `
+                        <article class="liquid-item ${!item.isPaid ? 'is-pending' : ''}">
+                            <div class="sale-top">
+                                <div class="sale-info">
+                                    <div class="sale-title-row">
+                                        <span class="sale-name">${escapeHtml(item.name)}</span>
+                                        ${badgeHtml}
+                                    </div>
+                                    <div class="sale-meta">
+                                        <span class="qty-chip">Cant: ${item.quantity}</span>
+                                        <span>Precio c/u: <strong>${fmtUsd(item.unitCost)}</strong> (${fmtBs(item.unitCost)})</span>
+                                        ${item.note ? `<span>• ${escapeHtml(item.note)}</span>` : ''}
+                                        <span style="color: var(--text-muted);">• ${dateStr}</span>
+                                    </div>
+                                </div>
+
+                                <div class="sale-right">
+                                    <div class="sale-prices">
+                                        <div class="sale-total-usd">${fmtUsd(item.totalUsd)}</div>
+                                        <div class="sale-total-bs">${fmtBs(item.totalUsd)}</div>
+                                    </div>
+                                    <div class="sale-actions">
+                                        <button type="button" class="btn btn-glass btn-icon" data-action="copy" data-id="${item.id}" title="Copiar recibo para WhatsApp">📋</button>
+                                        <button type="button" class="btn btn-glass btn-icon" data-action="edit" data-id="${item.id}" title="Editar producto">✏️</button>
+                                        <button type="button" class="btn btn-glass btn-icon btn-danger-hover" data-action="delete" data-id="${item.id}" title="Eliminar producto">🗑️</button>
+                                    </div>
+                                </div>
+                            </div>
+                            ${pendingFooter}
+                        </article>
+                    `;
+                }).join('');
+            }
+
+            function copyWhatsAppPaymentSummary() {
+                const pendingItems = state.sales.filter(s => !s.isPaid);
+                if (pendingItems.length === 0) {
+                    showToast('No hay cuentas pendientes por cobrar');
+                    return;
+                }
+
+                let totalPendingUsd = 0;
+                const lines = ['🌿 *Resumen de Pagos Pendientes*', ''];
+
+                pendingItems.forEach((item, index) => {
+                    const rem = Math.max(0, item.totalUsd - item.paidUsd);
+                    totalPendingUsd += rem;
+                    lines.push(`${index + 1}. *${item.name}*${item.note ? ` (${item.note})` : ''}`);
+                    lines.push(`   Cant: ${item.quantity} | Falta: *${fmtUsd(rem)}* (${fmtBs(rem)})`);
+                });
+
+                lines.push('');
+                lines.push(`💰 *Total por cobrar:* *${fmtUsd(totalPendingUsd)}* (${fmtBs(totalPendingUsd)})`);
+                lines.push(`_Tasa: Bs. ${state.rate.toFixed(2)} por $1_`);
+
+                copyPlainText(lines.join('\n'), 'Resumen de cobros copiado para WhatsApp');
+            }
+
+            function resetForm() {
+                document.getElementById('saleForm').reset();
+                document.getElementById('editId').value = '';
+                document.getElementById('quantity').value = '1';
+                document.getElementById('initialPaid').value = '0';
+                document.getElementById('partialBox').classList.add('hidden');
+                document.getElementById('cancelEditBtn').classList.add('hidden');
+                document.getElementById('formTitle').textContent = 'Registrar Producto';
+                document.getElementById('submitBtn').textContent = '+ Agregar Venta';
+                clearDraft();
+                updatePreview();
+            }
+
+            function startEdit(id) {
+                const item = state.sales.find(s => s.id === id);
+                if (!item) return;
+
+                document.getElementById('editId').value = item.id;
+                document.getElementById('productName').value = item.name;
+                document.getElementById('customerNote').value = item.note || '';
+                document.getElementById('unitCost').value = item.unitCost;
+                document.getElementById('quantity').value = item.quantity;
+
+                const radios = document.getElementsByName('payStatus');
+                if (item.isPaid) {
+                    radios[0].checked = true;
+                    document.getElementById('partialBox').classList.add('hidden');
+                    document.getElementById('initialPaid').value = '0';
+                } else {
+                    radios[1].checked = true;
+                    document.getElementById('partialBox').classList.remove('hidden');
+                    document.getElementById('initialPaid').value = item.paidUsd;
+                }
+
+                document.getElementById('formTitle').textContent = 'Editar Producto';
+                document.getElementById('submitBtn').textContent = 'Guardar Cambios';
+                document.getElementById('cancelEditBtn').classList.remove('hidden');
+                updatePreview();
+                document.getElementById('saleForm').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+
+            function copyReceipt(id) {
+                const item = state.sales.find(s => s.id === id);
+                if (!item) return;
+                const rem = Math.max(0, item.totalUsd - item.paidUsd);
+                const text = [
+                    `🌿 *Detalle de Venta*`,
+                    `• *Producto:* ${item.name}`,
+                    item.note ? `• *Cliente / Nota:* ${item.note}` : null,
+                    `• *Cantidad:* ${item.quantity} × ${fmtUsd(item.unitCost)}`,
+                    `• *Total:* ${fmtUsd(item.totalUsd)} (${fmtBs(item.totalUsd)})`,
+                    item.isPaid
+                        ? `• *Estado:* ✅ Pagado completo`
+                        : `• *Abonado:* ${fmtUsd(item.paidUsd)}\n• *Falta por pagar:* ⏳ *${fmtUsd(rem)}* (${fmtBs(rem)})`,
+                    `_Tasa: Bs. ${state.rate.toFixed(2)}_`
+                ].filter(Boolean).join('\n');
+
+                copyPlainText(text, 'Detalle copiado para WhatsApp');
+            }
+
+            function openAbonoModal(id) {
+                const item = state.sales.find(s => s.id === id);
+                if (!item || item.isPaid) return;
+
+                const remUsd = Math.max(0, Number((item.totalUsd - item.paidUsd).toFixed(2)));
+                document.getElementById('abonoSaleId').value = item.id;
+                document.getElementById('abonoSubtitle').textContent = item.name;
+                document.getElementById('abonoTotalTxt').textContent = `${fmtUsd(item.totalUsd)} (${fmtBs(item.totalUsd)})`;
+                document.getElementById('abonoPaidTxt').textContent = fmtUsd(item.paidUsd);
+                document.getElementById('abonoRemTxt').textContent = `${fmtUsd(remUsd)} (${fmtBs(remUsd)})`;
+
+                document.getElementById('abonoCurrency').value = 'USD';
+                document.getElementById('abonoAmount').value = remUsd.toFixed(2);
+                updateAbonoHint();
+
+                document.getElementById('abonoModal').classList.add('open');
+            }
+
+            function updateAbonoHint() {
+                const curr = document.getElementById('abonoCurrency').value;
+                const amt = parseFloat(document.getElementById('abonoAmount').value) || 0;
+                const hint = document.getElementById('abonoEquivHint');
+                if (curr === 'USD') {
+                    hint.textContent = `Equivale a ${fmtBs(amt)}`;
+                } else {
+                    const usd = amt / state.rate;
+                    hint.textContent = `Equivale a ${fmtUsd(usd)} (a tasa Bs. ${state.rate.toFixed(2)})`;
+                }
+            }
+
+            function exportExcelCSV() {
+                if (state.sales.length === 0) {
+                    showToast('No hay productos para exportar');
+                    return;
+                }
+                const headers = ['Fecha', 'Producto', 'Cliente/Nota', 'Cantidad', 'Precio Unit ($)', 'Total ($)', 'Total (Bs.)', 'Estado', 'Abonado ($)', 'Falta ($)', 'Falta (Bs.)', 'Tasa'];
+                const rows = state.sales.map(s => {
+                    const rem = s.isPaid ? 0 : Math.max(0, s.totalUsd - s.paidUsd);
+                    return [
+                        new Date(s.createdAt).toLocaleDateString('es-VE'),
+                        `"${(s.name || '').replace(/"/g, '""')}"`,
+                        `"${(s.note || '').replace(/"/g, '""')}"`,
+                        s.quantity,
+                        s.unitCost.toFixed(2),
+                        s.totalUsd.toFixed(2),
+                        (s.totalUsd * state.rate).toFixed(2),
+                        s.isPaid ? 'Pagado' : 'Falta por pagar',
+                        (s.isPaid ? s.totalUsd : s.paidUsd).toFixed(2),
+                        rem.toFixed(2),
+                        (rem * state.rate).toFixed(2),
+                        state.rate.toFixed(2)
+                    ].join(';');
+                });
+                const csv = '\uFEFF' + [headers.join(';'), ...rows].join('\r\n');
+                const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `Control_Ventas_${new Date().toISOString().slice(0, 10)}.csv`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showToast('Archivo Excel (.csv) descargado');
+            }
+
+            function downloadBackupJSON() {
+                const payload = {
+                    app: 'Control de Ventas Liquid Glass',
+                    exportedAt: new Date().toISOString(),
+                    rate: state.rate,
+                    sales: state.sales
+                };
+                const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `Respaldo_Ventas_${new Date().toISOString().slice(0, 10)}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showToast('Respaldo JSON descargado');
+            }
+
+            function init() {
+                try {
+                    loadFromStorage();
+                    applyTheme();
+                    document.getElementById('rateInput').value = state.rate.toFixed(2);
+                    restoreDraft();
+                    updatePreview();
+                    render();
+
+                    document.getElementById('rateInput').addEventListener('input', (e) => {
+                        const val = parseFloat(e.target.value);
+                        if (!isNaN(val) && val > 0) {
+                            state.rate = val;
+                            persistAll();
+                            updatePreview();
+                            render();
+                        }
+                    });
+
+                    document.getElementById('themeBtn').addEventListener('click', () => {
+                        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+                        applyTheme();
+                        persistAll();
+                        showToast(state.theme === 'light' ? 'Modo Claro activado' : 'Modo Oscuro activado');
+                    });
+
+                    document.getElementById('backupBtn').addEventListener('click', downloadBackupJSON);
+                    document.getElementById('excelBtn').addEventListener('click', exportExcelCSV);
+                    document.getElementById('copySummaryBtn').addEventListener('click', copyWhatsAppPaymentSummary);
+
+                    document.getElementById('restoreBtn').addEventListener('click', () => {
+                        document.getElementById('restoreFileInput').click();
+                    });
+
+                    document.getElementById('restoreFileInput').addEventListener('change', (e) => {
+                        const file = e.target.files && e.target.files[0];
+                        if (!file) return;
+                        const reader = new FileReader();
+                        reader.onload = (ev) => {
+                            try {
+                                const data = JSON.parse(ev.target.result);
+                                if (data && Array.isArray(data.sales)) {
+                                    state.sales = data.sales;
+                                    if (typeof data.rate === 'number' && data.rate > 0) {
+                                        state.rate = data.rate;
+                                        document.getElementById('rateInput').value = state.rate.toFixed(2);
+                                    }
+                                    persistAll();
+                                    render();
+                                    showToast(`¡${state.sales.length} registros restaurados!`);
+                                } else {
+                                    showToast('Archivo JSON inválido');
+                                }
+                            } catch (_) {
+                                showToast('Error al leer el respaldo');
+                            }
+                            e.target.value = '';
+                        };
+                        reader.readAsText(file);
+                    });
+
+                    document.querySelectorAll('input[name="payStatus"]').forEach(r => {
+                        r.addEventListener('change', () => {
+                            const box = document.getElementById('partialBox');
+                            if (r.value === 'pending' && r.checked) {
+                                box.classList.remove('hidden');
+                            } else {
+                                box.classList.add('hidden');
+                                document.getElementById('initialPaid').value = '0';
+                            }
+                            updatePreview();
+                            saveDraft();
+                        });
+                    });
+
+                    ['productName', 'customerNote', 'unitCost', 'quantity', 'initialPaid'].forEach(id => {
+                        document.getElementById(id).addEventListener('input', () => {
+                            updatePreview();
+                            saveDraft();
+                        });
+                    });
+
+                    document.getElementById('cancelEditBtn').addEventListener('click', resetForm);
+
+                    document.getElementById('saleForm').addEventListener('submit', (e) => {
+                        e.preventDefault();
+                        const editId = document.getElementById('editId').value;
+                        const name = document.getElementById('productName').value.trim();
+                        const note = document.getElementById('customerNote').value.trim();
+                        const unitCost = parseFloat(document.getElementById('unitCost').value);
+                        const quantity = parseInt(document.getElementById('quantity').value, 10);
+                        const status = document.querySelector('input[name="payStatus"]:checked').value;
+
+                        if (!name || isNaN(unitCost) || unitCost <= 0 || isNaN(quantity) || quantity < 1) {
+                            showToast('Completa nombre, precio y cantidad');
+                            return;
+                        }
+
+                        const totalUsd = Number((unitCost * quantity).toFixed(2));
+                        let paidUsd = totalUsd;
+                        let isPaid = true;
+
+                        if (status === 'pending') {
+                            const rawPaid = parseFloat(document.getElementById('initialPaid').value) || 0;
+                            paidUsd = Number(Math.min(Math.max(rawPaid, 0), totalUsd).toFixed(2));
+                            isPaid = paidUsd >= totalUsd;
+                        }
+
+                        if (editId) {
+                            const idx = state.sales.findIndex(s => s.id === editId);
+                            if (idx !== -1) {
+                                state.sales[idx] = { ...state.sales[idx], name, note, unitCost, quantity, totalUsd, paidUsd, isPaid };
+                                showToast('Producto actualizado');
+                            }
+                        } else {
+                            state.sales.unshift({
+                                id: 'v_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                                name,
+                                note,
+                                unitCost,
+                                quantity,
+                                totalUsd,
+                                paidUsd,
+                                isPaid,
+                                createdAt: new Date().toISOString()
+                            });
+                            showToast('Venta agregada');
+                        }
+
+                        persistAll();
+                        resetForm();
+                        render();
+                    });
+
+                    document.getElementById('searchInput').addEventListener('input', (e) => {
+                        state.search = e.target.value.toLowerCase().trim();
+                        render();
+                    });
+
+                    document.querySelectorAll('.filter-tab').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            state.filter = btn.dataset.filter;
+                            document.querySelectorAll('.filter-tab').forEach(b => b.classList.remove('active'));
+                            btn.classList.add('active');
+                            render();
+                        });
+                    });
+
+                    document.getElementById('salesList').addEventListener('click', (e) => {
+                        const btn = e.target.closest('[data-action]');
+                        if (!btn) return;
+                        const action = btn.dataset.action;
+                        const id = btn.dataset.id;
+
+                        if (action === 'abono') openAbonoModal(id);
+                        else if (action === 'saldar') {
+                            const item = state.sales.find(s => s.id === id);
+                            if (item) {
+                                item.isPaid = true;
+                                item.paidUsd = item.totalUsd;
+                                persistAll();
+                                render();
+                                showToast(`"${item.name}" marcado como pagado`);
+                            }
+                        } else if (action === 'copy') copyReceipt(id);
+                        else if (action === 'edit') startEdit(id);
+                        else if (action === 'delete') {
+                            const item = state.sales.find(s => s.id === id);
+                            if (item) {
+                                pendingDeleteId = id;
+                                document.getElementById('confirmDesc').textContent = `¿Seguro que deseas eliminar "${item.name}"?`;
+                                document.getElementById('confirmModal').classList.add('open');
+                            }
+                        }
+                    });
+
+                    document.getElementById('abonoCurrency').addEventListener('change', updateAbonoHint);
+                    document.getElementById('abonoAmount').addEventListener('input', updateAbonoHint);
+                    document.getElementById('closeAbonoBtn').addEventListener('click', () => document.getElementById('abonoModal').classList.remove('open'));
+                    document.getElementById('cancelAbonoBtn').addEventListener('click', () => document.getElementById('abonoModal').classList.remove('open'));
+
+                    document.getElementById('abonoForm').addEventListener('submit', (e) => {
+                        e.preventDefault();
+                        const id = document.getElementById('abonoSaleId').value;
+                        const curr = document.getElementById('abonoCurrency').value;
+                        const rawAmt = parseFloat(document.getElementById('abonoAmount').value) || 0;
+                        const item = state.sales.find(s => s.id === id);
+                        if (!item || rawAmt <= 0) return;
+
+                        const addUsd = curr === 'USD' ? rawAmt : (rawAmt / state.rate);
+                        item.paidUsd = Number(Math.min(item.totalUsd, item.paidUsd + addUsd).toFixed(2));
+                        if (item.paidUsd >= item.totalUsd) {
+                            item.paidUsd = item.totalUsd;
+                            item.isPaid = true;
+                            showToast('¡Deuda saldada por completo!');
+                        } else {
+                            showToast(`Abono de ${fmtUsd(addUsd)} registrado`);
+                        }
+
+                        persistAll();
+                        document.getElementById('abonoModal').classList.remove('open');
+                        render();
+                    });
+
+                    document.getElementById('confirmCancelBtn').addEventListener('click', () => {
+                        pendingDeleteId = null;
+                        document.getElementById('confirmModal').classList.remove('open');
+                    });
+
+                    document.getElementById('confirmOkBtn').addEventListener('click', () => {
+                        if (pendingDeleteId) {
+                            state.sales = state.sales.filter(s => s.id !== pendingDeleteId);
+                            if (document.getElementById('editId').value === pendingDeleteId) resetForm();
+                            pendingDeleteId = null;
+                            persistAll();
+                            render();
+                            showToast('Registro eliminado');
+                        }
+                        document.getElementById('confirmModal').classList.remove('open');
+                    });
+
+                    window.addEventListener('beforeunload', () => {
+                        saveDraft();
+                        persistAll(false);
+                    });
+
+                    document.addEventListener('visibilitychange', () => {
+                        if (document.visibilityState === 'hidden') {
+                            saveDraft();
+                            persistAll(false);
+                        }
+                    });
+                } catch (fatalErr) {
+                    console.error('Error iniciando aplicación:', fatalErr);
+                }
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', init);
+            } else {
+                init();
+            }
+        })();
+    </script>
+</body>
+</html>
+```
